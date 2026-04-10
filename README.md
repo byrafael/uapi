@@ -1,23 +1,23 @@
-# cpanel-uapi
+# UAPI (@rsrdev/uapi)
 
 Bun-first TypeScript client for the cPanel UAPI.
 
-`cpanel-uapi` uses the standard `fetch` API, ships modern ESM for Node.js, and exposes a base client plus typed service wrappers for documented UAPI modules.
+`@rsrdev/uapi` uses the standard `fetch` API, ships modern ESM for Node.js, and exposes a base client plus typed service wrappers for documented UAPI modules.
 
 ## Install
 
 ```bash
-bun add cpanel-uapi
+bun add @rsrdev/uapi
 ```
 
 ```bash
-npm install cpanel-uapi
+npm install @rsrdev/uapi
 ```
 
 ## Create a client
 
 ```ts
-import { CpanelUapiClient } from "cpanel-uapi";
+import { CpanelUapiClient } from "@rsrdev/uapi";
 
 const client = new CpanelUapiClient({
   baseUrl: "https://host.example.com:2083",
