@@ -1,0 +1,61 @@
+{
+  "name": "@rsrdev/uapi",
+  "version": "0.0.1",
+  "description": "Bun-first TypeScript client for the cPanel UAPI.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "bun": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "bun build ./src/index.ts --outdir ./dist --format esm --target node && bunx tsc -p tsconfig.build.json",
+    "docs:map:uapi": "bun run ./scripts/map-uapi-docs.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "bun test",
+    "test:node": "bun run build && node ./test/node-import-smoke.mjs",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run test:node && bun run build",
+    "prepack": "bun run check"
+  },
+  "keywords": [
+    "bun",
+    "cpanel",
+    "typescript",
+    "uapi"
+  ],
+  "engines": {
+    "bun": ">=1.3.11",
+    "node": ">=20.0.0"
+  },
+  "packageManager": "bun@1.3.11",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byrafael/uapi.git"
+  },
+  "homepage": "https://github.com/byrafael/uapi",
+  "bugs": {
+    "url": "https://github.com/byrafael/uapi/issues"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.8",
+    "@types/bun": "^1.3.11",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,27 @@
+# dependencies
+node_modules
+
+# output
+dist
+*.tgz
+
+# coverage
+coverage
+*.lcov
+
+# logs
+logs
+*.log
+report.*.json
+
+# env files
+.env
+.env.*
+
+# caches
+.cache
+*.tsbuildinfo
+
+# editors and OS files
+.DS_Store
+.idea
