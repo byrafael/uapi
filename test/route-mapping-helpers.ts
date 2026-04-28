@@ -1,5 +1,10 @@
 import { expect } from "bun:test";
-import type { ServiceRouteSpec } from "../src/modules/shared/service-routes";
+import { CpanelUapiClient } from "../src/client/cpanel-uapi-client";
+import {
+  type ServiceRouteMap,
+  type ServiceRouteSpec,
+  snakeToCamel,
+} from "../src/modules/shared/service-routes";
 
 type Primitive = boolean | number | string;
 
@@ -46,6 +51,7 @@ export function assertRouteRequest(
   expect(url.pathname).toBe(expectedPath);
 
   if (!params) {
+    expect(url.search).toBe("");
     return;
   }
 
@@ -64,4 +70,105 @@ function stringify(value: Primitive): string {
   }
 
   return String(value);
+}
+
+interface ServiceRouteMappingOptions {
+  readonly moduleName: string;
+  readonly routes: ServiceRouteMap;
+  readonly serviceAccessor: (client: CpanelUapiClient) => unknown;
+  readonly serviceName: string;
+}
+
+export async function assertServiceRouteMappings(
+  options: ServiceRouteMappingOptions,
+): Promise<void> {
+  const { moduleName, routes, serviceAccessor, serviceName } = options;
+  let requestMethod = "GET";
+  let requestUrl: string | undefined;
+  let responseFunc = "";
+
+  const client = new CpanelUapiClient({
+    baseUrl: "https://example.com:2083",
+    auth: {
+      kind: "apiToken",
+      username: "rafael",
+      token: "secret-token",
+    },
+    fetch: async (input, init) => {
+      requestUrl = String(input);
+      requestMethod = init?.method ?? "GET";
+
+      return new Response(
+        JSON.stringify({
+          apiversion: 3,
+          module: moduleName,
+          func: responseFunc,
+          result: {
+            status: 1,
+            data: null,
+            errors: null,
+            messages: null,
+            warnings: null,
+            metadata: null,
+          },
+        }),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    },
+  });
+
+  const service = serviceAccessor(client) as Record<
+    string,
+    (...args: readonly unknown[]) => Promise<unknown>
+  >;
+
+  for (const [func, route] of Object.entries(routes)) {
+    responseFunc = func;
+    const methodName = snakeToCamel(func);
+    const method = service[methodName];
+
+    expect(typeof method).toBe("function");
+    if (!method) {
+      throw new Error(`Missing method ${serviceName}.${methodName}`);
+    }
+
+    const hasParams = Object.keys(route.params).length > 0;
+    const hasRequiredParams = Object.values(route.params).some(
+      (param) => param.required === true,
+    );
+
+    const expectedMethod = route.method ?? "GET";
+
+    if (!hasParams) {
+      await method();
+      expect(requestMethod).toBe(expectedMethod);
+      assertRouteRequest(
+        requestUrl,
+        `/execute/${moduleName}/${func}`,
+        undefined,
+      );
+      continue;
+    }
+
+    if (!hasRequiredParams) {
+      // Validate optional-only call signatures also work without params.
+      await method();
+      expect(requestMethod).toBe(expectedMethod);
+      assertRouteRequest(
+        requestUrl,
+        `/execute/${moduleName}/${func}`,
+        undefined,
+      );
+    }
+
+    const params = buildSampleParams(route.params);
+    await method(params);
+    expect(requestMethod).toBe(expectedMethod);
+    assertRouteRequest(requestUrl, `/execute/${moduleName}/${func}`, params);
+  }
 }
