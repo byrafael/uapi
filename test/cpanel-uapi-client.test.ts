@@ -44,7 +44,7 @@ describe("CpanelUapiClient", () => {
     expect(response.result.data.user).toBe("rafael");
   });
 
-  test("exposes email and domains service clients", () => {
+  test("exposes service clients", () => {
     const client = new CpanelUapiClient({
       baseUrl: "https://example.com:2083",
       auth: {
@@ -78,8 +78,18 @@ describe("CpanelUapiClient", () => {
 
     expect(client.email).toBeDefined();
     expect(client.domains).toBeDefined();
+    expect(client.ftp).toBeDefined();
+    expect(client.mysql).toBeDefined();
+    expect(client.ssl).toBeDefined();
+    expect(client.dns).toBeDefined();
+    expect(client.dnssec).toBeDefined();
     expect(typeof client.email.countAccounts).toBe("function");
     expect(typeof client.domains.listDomains).toBe("function");
+    expect(typeof client.ftp.addFtp).toBe("function");
+    expect(typeof client.mysql.createDatabase).toBe("function");
+    expect(typeof client.ssl.installSsl).toBe("function");
+    expect(typeof client.dns.lookup).toBe("function");
+    expect(typeof client.dnssec.enableDnssec).toBe("function");
   });
 
   test("resolves the package root through Bun exports", async () => {
@@ -88,6 +98,11 @@ describe("CpanelUapiClient", () => {
     expect(pkg.CpanelUapiClient).toBeDefined();
     expect(pkg.EmailClient).toBeDefined();
     expect(pkg.DomainsClient).toBeDefined();
+    expect(pkg.FtpClient).toBeDefined();
+    expect(pkg.MysqlClient).toBeDefined();
+    expect(pkg.SslClient).toBeDefined();
+    expect(pkg.DnsClient).toBeDefined();
+    expect(pkg.DnssecClient).toBeDefined();
     expect(typeof pkg.CpanelUapiClient).toBe("function");
   });
 });
