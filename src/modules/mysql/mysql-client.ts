@@ -8,7 +8,6 @@ import { MYSQL_ROUTES, type MysqlData } from "./mysql-types";
 export interface MysqlClient
   extends ServiceMethods<typeof MYSQL_ROUTES, MysqlData> {}
 
-// biome-ignore lint/suspicious/noUnsafeDeclarationMerging: Methods are bound dynamically from route specs.
 export class MysqlClient {
   public constructor(execute: ExecuteFunction) {
     bindServiceRoutes<MysqlData, typeof MYSQL_ROUTES>(
