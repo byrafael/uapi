@@ -54,6 +54,57 @@ const response = await client.domains.addSubdomain({
 console.log(response.result.status);
 ```
 
+## Use the FTP service
+
+```ts
+await client.ftp.addFtp({
+  user: "deploy",
+  pass: "super-secret-password",
+  domain: "example.com",
+  quota: 1024,
+});
+```
+
+## Use the MySQL service
+
+```ts
+await client.mysql.createDatabase({
+  name: "appdb",
+});
+
+await client.mysql.createUser({
+  name: "appuser",
+  password: "super-secret-password",
+});
+```
+
+## Use the SSL service
+
+```ts
+const certs = await client.ssl.listCerts();
+console.log(certs.result.data);
+```
+
+## Use the DNS service
+
+```ts
+const zone = await client.dns.lookup({
+  domain: "example.com",
+});
+
+console.log(zone.result.data);
+```
+
+## Use the DNSSEC service
+
+```ts
+const records = await client.dnssec.fetchDsRecords({
+  domain: "example.com",
+});
+
+console.log(records.result.data);
+```
+
 ## Execute any UAPI call directly
 
 ```ts
