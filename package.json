@@ -1,6 +1,6 @@
 {
   "name": "@rsrdev/uapi",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Bun-first TypeScript client for the cPanel UAPI.",
   "type": "module",
   "private": false,
